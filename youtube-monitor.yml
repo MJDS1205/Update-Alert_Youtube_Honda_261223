@@ -1,0 +1,53 @@
+name: YouTube 更新监测
+
+on:
+  schedule:
+    # UTC 时间。*/30 = 每 30 分钟一次（私有库建议 30 分钟，避免超出免费分钟数）
+    # 若仓库是 Public，可改成 */10 更实时
+    - cron: "*/30 * * * *"
+  workflow_dispatch:        # 也可以在网页上手动点一下运行
+
+permissions:
+  contents: write           # 需要写回 state.json
+
+concurrency:
+  group: yt-monitor
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 可选：需要自动下载视频时打开（Level 1 用得上）
+      # - name: 安装 yt-dlp
+      #   run: pip install -U yt-dlp
+
+      - name: 检查更新
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          LINK_BASE: ${{ vars.LINK_BASE }}
+        run: python3 youtube_monitor.py
+
+      - name: 提交状态（同时防止 60 天无活动被自动停用）
+        run: |
+          git config user.name  "yt-monitor-bot"
+          git config user.email "bot@users.noreply.github.com"
+          if [ -n "$(git status --porcelain state.json)" ]; then
+            git add state.json
+            git commit -m "chore: update state $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase --autostash
+            git push
+          else
+            echo "state.json 无变化"
+          fi
+#（注：内容由AI生成）

@@ -1,0 +1,19 @@
+{
+  "_说明": "channels 里每一项：id=频道ID(UC开头，最稳)；handle=@名称(仅当没有id时使用，脚本会自行反查)；link_base=你内部中转站地址，填了推送里的链接就会指过去；enabled=false 表示暂停。",
+  "channels": [
+    {
+      "name": "本田技研工業株式会社 (Honda)",
+      "handle": "@HondaJPPR",
+      "id": "UC74rufV9sOK7FbiOuGAUfBA",
+      "link_base": "",
+      "enabled": true
+    },
+    {
+      "name": "【示例】填你自己的第二个频道",
+      "handle": "@待确认的名称",
+      "id": "",
+      "link_base": "",
+      "enabled": false
+    }
+  ]
+}
