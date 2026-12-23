@@ -48,7 +48,6 @@ youtube-monitor/
 python3 youtube_monitor.py --test
 ```
 
-能收到「联通测试」消息，说明整条链路通了。
 
 ---
 
@@ -107,7 +106,4 @@ python3 youtube_monitor.py --resolve 频道handle
       → 内部页面列表（可直接播放）→ 推送卡片带「已在库中」标记
 ```
 
-做到这一步，客户连「点 YouTube 链接」都不需要，这是最省心的终态。
 在 `youtube-monitor.py` 的 `dispatch()` 前加一段 subprocess 调 yt-dlp 即可，需要的话我直接给你补上。
-
-> （注：部分内容由豆包 AI 生成）
