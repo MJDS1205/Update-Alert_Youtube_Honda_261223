@@ -1,0 +1,41 @@
+name: YouTube 更新监测
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 运行模式
+        type: choice
+        default: normal
+        options: [normal, test, dry-run]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 检查更新
+        env:
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = "test" ]; then python3 youtube_monitor.py --test
+          elif [ "$MODE" = "dry-run" ]; then python3 youtube_monitor.py --dry-run
+          else python3 youtube_monitor.py; fi
+      - name: 保存状态
+        run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add state.json 2>/dev/null || true
+          git diff --staged --quiet || git commit -m "state"
+          git push 2>/dev/null || true
